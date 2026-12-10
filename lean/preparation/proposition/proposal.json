@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take $G$, parity $\\mathcal P$ and chirality as in the main theorem ($G=SO^+(1,3)\\times S_2(pq)\\times S_2(ab)$; $e$ is chiral iff $ge\\ne\\mathcal Pe$ for all $g\\in G$). For $v=(s,t,d)\\in\\mathbb R^3$ with $s^2+t^2+d^2=1$, put $A=\\sqrt{4+t}$, $B=\\sqrt{4-t}$ and $p=(30,0,0,1)$, $q=(20,0,0,-1)$, $a_v=(10+s,A,0,d)$, $b_v=(10-s,0,B,-d)$, $e_v=(p,q,a_v,b_v)$. Claim: for every such $v$, every $\\Lambda\\in SO^+(1,3)$ and every allowed exchange $\\sigma$, $(\\Lambda,\\sigma)e_v\\ne\\mathcal Pe_v$; that is, $e_v$ is chiral.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Matrix\n\n-- Source §1: Minkowski product x·y = x⁰y⁰ - x¹y¹ - x²y² - x³y³.\ndef mdot (x y : Fin 4 → ℝ) : ℝ :=\n  x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3\n\n-- Minkowski metric diag(1,-1,-1,-1).\ndef eta : Matrix (Fin 4) (Fin 4) ℝ :=\n  Matrix.diagonal ![1, -1, -1, -1]\n\n-- SO⁺(1,3): Lorentz matrices (Λᵀ η Λ = η) with det 1 and Λ⁰₀ > 0 (orthochronous).\ndef SOplus : Set (Matrix (Fin 4) (Fin 4) ℝ) :=\n  {Λ | Λᵀ * eta * Λ = eta ∧ Λ.det = 1 ∧ 0 < Λ 0 0}\n\n-- Source §1: parity 𝒫x = (x⁰,-x¹,-x²,-x³).\ndef parity (x : Fin 4 → ℝ) : Fin 4 → ℝ :=\n  fun μ => if μ = 0 then x μ else -x μ\n\ndef parityEv {m : ℕ} (e : Fin m → Fin 4 → ℝ) : Fin m → Fin 4 → ℝ :=\n  fun i => parity (e i)\n\n-- Action of (Λ, σ): a common Lorentz transformation and a relabelling of slots.\ndef act {m : ℕ} (Λ : Matrix (Fin 4) (Fin 4) ℝ) (σ : Equiv.Perm (Fin m))\n    (e : Fin m → Fin 4 → ℝ) : Fin m → Fin 4 → ℝ :=\n  fun i => Λ *ᵥ e (σ i)\n\n-- Source §1: e is chiral if g e ≠ 𝒫 e for every g in SO⁺(1,3) × (allowed permutations).\ndef chiralWrt {m : ℕ} (H : Set (Equiv.Perm (Fin m))) (e : Fin m → Fin 4 → ℝ) : Prop :=\n  ∀ Λ ∈ SOplus, ∀ σ ∈ H, act Λ σ e ≠ parityEv e\n\n-- S₂(pq) × S₂(ab): permutations of the slots (p,q,a,b) = (0,1,2,3) preserving {p,q}.\ndef pairPerms : Set (Equiv.Perm (Fin 4)) :=\n  {σ | ∀ i : Fin 4, ((σ i : ℕ) < 2 ↔ (i : ℕ) < 2)}\n\n-- Source (eq:family): p=(30,0,0,1), q=(20,0,0,-1), a_v=(10+s,A,0,d), b_v=(10-s,0,B,-d),\n-- A = √(4+t), B = √(4-t).\nnoncomputable def family (s t d : ℝ) : Fin 4 → Fin 4 → ℝ :=\n  ![![30, 0, 0, 1],\n    ![20, 0, 0, -1],\n    ![10 + s, Real.sqrt (4 + t), 0, d],\n    ![10 - s, 0, Real.sqrt (4 - t), -d]]\n\ndef wishpool_target_prop : Prop :=\n  ∀ s t d : ℝ, s ^ 2 + t ^ 2 + d ^ 2 = 1 → chiralWrt pairPerms (family s t d)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-42a2c78dce91b1a2848876350eaefb8d193d0248",
+  "reading": {
+    "en": {
+      "contribution": "The proof uses only elementary Lorentz linear algebra. Fixed squared masses of $p$ and $q$ and the structure of Minkowski isometries fixing the time–longitudinal plane limit what a symmetry that matches $e_v$ with $\\mathcal Pe_v$ could do. Such a map would restrict to an element of $O(2)$ on the transverse plane, and checking the resulting constraints on $a_v,b_v$ shows none exists, including at the points $t=\\pm1$ and the poles.",
+      "credit": "Haobo Ma and Wenlin Zhang.",
+      "motivation": "The Borsuk–Ulam argument needs a whole 2-sphere of events that are all chiral, so that any common zero found on it is a chiral zero. This family supplies it and is reused in the later extensions.",
+      "statement": "Take $G$, parity $\\mathcal P$ and chirality as in the main theorem ($G=SO^+(1,3)\\times S_2(pq)\\times S_2(ab)$; $e$ is chiral iff $ge\\ne\\mathcal Pe$ for all $g\\in G$). For $v=(s,t,d)\\in\\mathbb R^3$ with $s^2+t^2+d^2=1$, put $A=\\sqrt{4+t}$, $B=\\sqrt{4-t}$ and $p=(30,0,0,1)$, $q=(20,0,0,-1)$, $a_v=(10+s,A,0,d)$, $b_v=(10-s,0,B,-d)$, $e_v=(p,q,a_v,b_v)$. Claim: for every such $v$, every $\\Lambda\\in SO^+(1,3)$ and every allowed exchange $\\sigma$, $(\\Lambda,\\sigma)e_v\\ne\\mathcal Pe_v$; that is, $e_v$ is chiral.",
+      "title": "An explicit two-sphere of chiral collision events"
+    },
+    "zh": {
+      "contribution": "证明只用初等的洛伦兹线性代数。$p,q$ 的固定质量平方，以及固定时间–纵向平面的闵可夫斯基等距的结构，限制了把 $e_v$ 变为 $\\mathcal Pe_v$ 的对称所能做的事。这样的映射在横向平面上限制为 $O(2)$ 的元素，检验它对 $a_v,b_v$ 的约束即知不存在，包括 $t=\\pm1$ 与各极点处。",
+      "credit": "Haobo Ma 与 Wenlin Zhang。",
+      "motivation": "Borsuk–Ulam 论证需要一整个由手性事件构成的二维球面，使其上找到的任何公共零点都是手性零点。该族提供了这样的球面，并在后续推广中被复用。",
+      "statement": "$G$、宇称 $\\mathcal P$ 与手性的定义同主定理（$G=SO^+(1,3)\\times S_2(pq)\\times S_2(ab)$；$e$ 为手性当且仅当对所有 $g\\in G$ 有 $ge\\ne\\mathcal Pe$）。对满足 $s^2+t^2+d^2=1$ 的 $v=(s,t,d)\\in\\mathbb R^3$，令 $A=\\sqrt{4+t}$，$B=\\sqrt{4-t}$，$p=(30,0,0,1)$，$q=(20,0,0,-1)$，$a_v=(10+s,A,0,d)$，$b_v=(10-s,0,B,-d)$，$e_v=(p,q,a_v,b_v)$。命题：对每个这样的 $v$、每个 $\\Lambda\\in SO^+(1,3)$ 及每个允许的交换 $\\sigma$，都有 $(\\Lambda,\\sigma)e_v\\ne\\mathcal Pe_v$，即 $e_v$ 是手性的。",
+      "title": "手性碰撞事件构成的显式二维球面"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-180544-7673-An-explicit-two-sphere-of-chiral-collision-events",
+  "review_scope": {
+    "boundary_cases": "All points of the sphere included, including $t=\\pm1$ where $A$ or $B$ equals $\\sqrt3$ and the poles $s=\\pm1$, $d=\\pm1$.",
+    "correspondence": {
+      "conclusion": "$e_v$ is chiral.",
+      "correspondence": "`family s t d` reproduces eq. (family) row by row: p=(30,0,0,1), q=(20,0,0,-1), a=(10+s,√(4+t),0,d), b=(10−s,0,√(4−t),−d). On the sphere |t|≤1, so `Real.sqrt` is the honest square root. The statement '∀ s t d, s²+t²+d²=1 → chiralWrt pairPerms (family s t d)' is exactly Lemma 2 under the §1 definition of chirality with respect to SO⁺(1,3)×S₂(pq)×S₂(ab). It has no extra or missing hypotheses, and the sphere is nonempty.",
+      "definitions": "For $v=(s,t,d)$ with $s^2+t^2+d^2=1$: $A=\\sqrt{4+t}$, $B=\\sqrt{4-t}$, $p=(30,0,0,1)$, $q=(20,0,0,-1)$, $a_v=(10+s,A,0,d)$, $b_v=(10-s,0,B,-d)$, $e_v=(p,q,a_v,b_v)$. Chirality with respect to $G=SO^+(1,3)\\times S_2(pq)\\times S_2(ab)$ and parity $\\mathcal P$ as in §1: $ge\\ne\\mathcal Pe$ for all $g\\in G$.",
+      "hypotheses": "$s^2+t^2+d^2=1$.",
+      "reviewer": "site-review-40ew7FmwE3jmEbv4AzUdGCSsPVxeIgbvbgyHIqBtKnM",
+      "scope": "Original curated target direct-1f4b86d1e74e418c1d624528 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Take $G$, parity $\\mathcal P$ and chirality as in the main theorem ($G=SO^+(1,3)\\times S_2(pq)\\times S_2(ab)$; $e$ is chiral iff $ge\\ne\\mathcal Pe$ for all $g\\in G$). For $v=(s,t,d)\\in\\mathbb R^3$ with $s^2+t^2+d^2=1$, put $A=\\sqrt{4+t}$, $B=\\sqrt{4-t}$ and $p=(30,0,0,1)$, $q=(20,0,0,-1)$, $a_v=(10+s,A,0,d)$, $b_v=(10-s,0,B,-d)$, $e_v=(p,q,a_v,b_v)$. Claim: for every such $v$, every $\\Lambda\\in SO^+(1,3)$ and every allowed exchange $\\sigma$, $(\\Lambda,\\sigma)e_v\\ne\\mathcal Pe_v$; that is, $e_v$ is chiral."
+    },
+    "dependencies": "Elementary Lorentz linear algebra: preservation of squared norms, structure of Minkowski isometries fixing the time–longitudinal plane (restriction to the transverse plane lies in O(2)).",
+    "domains": "$s,t,d\\in\\mathbb R$ with $s^2+t^2+d^2=1$.",
+    "nonvacuity": "The sphere is nonempty, e.g. $v=(1,0,0)$ gives $p=(30,0,0,1),q=(20,0,0,-1),a=(11,2,0,0),b=(9,0,2,0)$.",
+    "preparer": "site-publication-42a2c78dce91b1a2848876350eaefb8d193d0248",
+    "reviewer": "site-review-40ew7FmwE3jmEbv4AzUdGCSsPVxeIgbvbgyHIqBtKnM",
+    "source_sha256": "14b2e3bbf2f3d0f23f455543c4a095d12ee4f5593cc02fa9638add34298ca694",
+    "target_digest": "871ffe53df2c0392215c14c8b02120f6fc14a7f6f36943063ea87957dd634fb7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 4718..4767 sha256 09aaaf2c1bfae162fc119ae8643b8325e31b2bb9476de2c30e46b2e27924e0fd; quote_2: bytes 4011..4103 sha256 6184aa818c30a1d5efc296279d7c5f4ad0fbeb40dc28e813eb2eb7a67af83a86; quote_3: bytes 4155..4253 sha256 f1bf6af1c02c6ce0bb4b1920b6a152dd0068b9d371a13866922ba0ec172c19c6",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23934999\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23935000\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 13900, \"sha256\": \"fe419ff0377c5d68996af0f957f3e5015754571831ca6b1a8ce9e99089ccd1a0\", \"url\": \"/api/v1/collected-papers/chiral-event-parity-minimality/files/source?version=2\"}, \"work\": \"chiral-event-parity-minimality\"}",
+    "revision": "42a2c78dce91b1a2848876350eaefb8d193d0248",
+    "sha256": "14b2e3bbf2f3d0f23f455543c4a095d12ee4f5593cc02fa9638add34298ca694"
+  },
+  "source_digest": "14b2e3bbf2f3d0f23f455543c4a095d12ee4f5593cc02fa9638add34298ca694",
+  "sources": {
+    "README.md": {
+      "sha256": "14b2e3bbf2f3d0f23f455543c4a095d12ee4f5593cc02fa9638add34298ca694"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\n\n-- Source §1: Minkowski product x·y = x⁰y⁰ - x¹y¹ - x²y² - x³y³.\ndef mdot (x y : Fin 4 → ℝ) : ℝ :=\n  x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3\n\n-- Minkowski metric diag(1,-1,-1,-1).\ndef eta : Matrix (Fin 4) (Fin 4) ℝ :=\n  Matrix.diagonal ![1, -1, -1, -1]\n\n-- SO⁺(1,3): Lorentz matrices (Λᵀ η Λ = η) with det 1 and Λ⁰₀ > 0 (orthochronous).\ndef SOplus : Set (Matrix (Fin 4) (Fin 4) ℝ) :=\n  {Λ | Λᵀ * eta * Λ = eta ∧ Λ.det = 1 ∧ 0 < Λ 0 0}\n\n-- Source §1: parity 𝒫x = (x⁰,-x¹,-x²,-x³).\ndef parity (x : Fin 4 → ℝ) : Fin 4 → ℝ :=\n  fun μ => if μ = 0 then x μ else -x μ\n\ndef parityEv {m : ℕ} (e : Fin m → Fin 4 → ℝ) : Fin m → Fin 4 → ℝ :=\n  fun i => parity (e i)\n\n-- Action of (Λ, σ): a common Lorentz transformation and a relabelling of slots.\ndef act {m : ℕ} (Λ : Matrix (Fin 4) (Fin 4) ℝ) (σ : Equiv.Perm (Fin m))\n    (e : Fin m → Fin 4 → ℝ) : Fin m → Fin 4 → ℝ :=\n  fun i => Λ *ᵥ e (σ i)\n\n-- Source §1: e is chiral if g e ≠ 𝒫 e for every g in SO⁺(1,3) × (allowed permutations).\ndef chiralWrt {m : ℕ} (H : Set (Equiv.Perm (Fin m))) (e : Fin m → Fin 4 → ℝ) : Prop :=\n  ∀ Λ ∈ SOplus, ∀ σ ∈ H, act Λ σ e ≠ parityEv e\n\n-- S₂(pq) × S₂(ab): permutations of the slots (p,q,a,b) = (0,1,2,3) preserving {p,q}.\ndef pairPerms : Set (Equiv.Perm (Fin 4)) :=\n  {σ | ∀ i : Fin 4, ((σ i : ℕ) < 2 ↔ (i : ℕ) < 2)}\n\n-- Source (eq:family): p=(30,0,0,1), q=(20,0,0,-1), a_v=(10+s,A,0,d), b_v=(10-s,0,B,-d),\n-- A = √(4+t), B = √(4-t).\nnoncomputable def family (s t d : ℝ) : Fin 4 → Fin 4 → ℝ :=\n  ![![30, 0, 0, 1],\n    ![20, 0, 0, -1],\n    ![10 + s, Real.sqrt (4 + t), 0, d],\n    ![10 - s, 0, Real.sqrt (4 - t), -d]]\n\ndef wishpool_target_prop : Prop :=\n  ∀ s t d : ℝ, s ^ 2 + t ^ 2 + d ^ 2 = 1 → chiralWrt pairPerms (family s t d)\n",
+    "state": "preparing",
+    "target_digest": "871ffe53df2c0392215c14c8b02120f6fc14a7f6f36943063ea87957dd634fb7"
+  },
+  "target_id": "proposition"
+}
